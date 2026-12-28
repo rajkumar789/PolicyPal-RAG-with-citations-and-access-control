@@ -2,6 +2,10 @@
 
 PolicyPal is a small retrieval-augmented policy assistant. It filters policy chunks by access group before searching, then returns an answer with the sections used as sources.
 
+## Architecture
+
+![PolicyPal permission-aware RAG architecture](policypal-architecture.png)
+
 ## Requirements
 
 - Python 3.13

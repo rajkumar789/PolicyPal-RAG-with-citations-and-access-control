@@ -1,0 +1,7 @@
+sentence_transformers
+numpy
+rank-bm25
+openai
+fastapi
+uvicorn
+pytest

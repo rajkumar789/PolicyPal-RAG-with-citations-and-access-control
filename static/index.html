@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyPal</title>
+<style>
+:root{--bg:#eef1f4;--paper:#fff;--ink:#17263c;--mute:#5a6678;--line:#c5ced9;--mark:#ffe66d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Charter,Georgia,serif}
+main{max-width:44rem;margin:0 auto;padding:2.5rem 1.25rem}
+h1{font-size:2.2rem;margin:0}h1 span{background:linear-gradient(transparent 60%,var(--mark) 60%)}
+p.lead{color:var(--mute);margin-top:.25rem}
+textarea,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:4px;padding:.6rem;background:var(--paper)}
+textarea{width:100%;min-height:5rem}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:space-between;margin-top:.5rem}
+button{background:var(--ink);color:#fff;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+#out{margin-top:2rem}#answer{white-space:pre-wrap;background:var(--paper);padding:1.25rem;border-left:6px
+solid var(--mark)}
+#answer:empty{display:none}
+details{border-bottom:1px solid var(--line);padding:.6rem 0}summary{cursor:pointer}
+</style></head><body><main>
+<h1><span>PolicyPal</span></h1>
+<p class="lead">Ask about leave or IT policy. Each answer shows the sections it was given.</p>
+<textarea id="q" aria-label="Your question" placeholder="How many days of annual leave do I get?"></textarea>
+<div class="row">
+
+<label>Signed in as <select id="user"><option value="demo-employee">Employee</option><option value="demo-hr">HR</option></select></label>
+
+<button id="go">Ask question</button>
+</div>
+<section id="out" aria-live="polite"><div id="answer"></div><div id="sources"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$("go").onclick = async () => {
+
+const question = $("q").value.trim();
+if (question.length < 3) { $("answer").textContent = "Type a question first."; return; }
+$("go").disabled = true; $("answer").textContent = "Searching the policies..."; $("sources").
+replaceChildren();
+try {
+const res = await fetch("/ask", {method: "POST",
+headers: {"Content-Type": "application/json", "X-User": $("user").value},
+body: JSON.stringify({question})});
+if (!res.ok) throw new Error(res.status);
+const data = await res.json();
+$("answer").textContent = data.answer;
+for (const s of data.sources) {
+const d = document.createElement("details"), t = document.createElement("summary"), p = document.
+createElement("p");
+t.textContent = `[${s.id}] ${s.title} (${s.file})`; p.textContent = s.text;
+d.append(t, p); $("sources").append(d);
+}
+} catch (e) { $("answer").textContent = "The request failed. Check the server terminal, then ask again.";
+}
+$("go").disabled = false;
+};
+</script></body></html>

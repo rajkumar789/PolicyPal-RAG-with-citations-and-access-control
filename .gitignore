@@ -10,10 +10,11 @@ wheels/
 .venv/
 .env
 index/
-vercel-models/
 .vercel/
 
 # Local editor and downloaded-page artifacts
 .DS_Store
 policypal.html
 policypal_files/
+.vercel
+.env*

@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv/
+.vercel/
+__pycache__/
+index/
+vercel-models/
+tests/
+eval/
+policypal.html
+policypal_files/
+policypal-architecture.png

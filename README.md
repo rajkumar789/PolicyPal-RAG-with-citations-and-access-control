@@ -2,6 +2,10 @@
 
 PolicyPal is a small retrieval-augmented policy assistant. It filters policy chunks by access group before searching, then returns an answer with the sections used as sources.
 
+## Live demo
+
+[Open PolicyPal on Vercel](https://policy-pal-rag-with-citations-and-a-gilt.vercel.app/)
+
 ## Architecture
 
 ![PolicyPal permission-aware RAG architecture](policypal-architecture.png)
@@ -12,7 +16,7 @@ PolicyPal is a small retrieval-augmented policy assistant. It filters policy chu
 - Docker Desktop (for the Docker workflow)
 - An OpenRouter API key to generate answers
 
-The first run downloads the embedding and reranking models from Hugging Face.
+Policy retrieval uses BM25 text ranking, so the app does not need to download local ML models at startup.
 
 ## Run locally
 
@@ -63,15 +67,14 @@ docker run --rm \
   --name policypal \
   --env-file .env \
   -p 127.0.0.1:8000:8000 \
-  -v policypal-model-cache:/models \
   policypal:local
 ```
 
-Open <http://localhost:8000>. The first container start downloads the models; the named volume caches them for later starts. Stop the foreground container with `Ctrl+C`.
+Open <http://localhost:8000>. Stop the foreground container with `Ctrl+C`.
 
 ## Deploy to Vercel
 
-The Vercel build step downloads both retrieval models and generates `index/` from `data/`. The deployment bundles those generated files, so they do not need to be committed to Git. Vercel supports FastAPI as a Python Function; this project uses the [FastAPI framework preset](https://vercel.com/docs/frameworks/backend/fastapi).
+The Vercel build step generates `index/` from `data/`; the generated index is bundled into the deployment and does not need to be committed to Git. Vercel supports FastAPI as a Python Function; this project uses the [FastAPI framework preset](https://vercel.com/docs/frameworks/backend/fastapi).
 
 Access control is demo-only: callers can choose the `X-User` header and claim the HR role. Use only public or test policy files until real authentication is added.
 
@@ -79,12 +82,9 @@ Access control is demo-only: callers can choose the `X-User` header and claim th
 2. In **Project Settings → Environment Variables**, add:
    - `OPENROUTER_API_KEY` — your OpenRouter key
    - `OPENROUTER_MODEL` — optional; defaults to `openrouter/free`
-   - `VERCEL_SUPPORT_LARGE_FUNCTIONS` — set to `1` for this PyTorch based function bundle
 3. Apply the variables to Preview and Production, then deploy.
 
-The PyTorch and model files can exceed Vercel's standard Python function bundle size. Vercel documents Large Functions up to 5 GB for eligible projects with Fluid compute; see [function size limits](https://vercel.com/docs/functions/limitations). The first deployment also spends extra time downloading model files during the build.
-
-After deployment, open the deployment URL. The browser UI is served at `/`, and policy questions are handled by `/ask`.
+After deployment, open the Production URL Vercel shows for the deployment. The browser UI is served at `/`, and policy questions are handled by `/ask`.
 
 ## Tests and retrieval evaluation
 
@@ -116,5 +116,5 @@ This small set is a smoke check against the current policy files, not a broad qu
 - `eval/` — retrieval evaluation script
 - `static/` — browser interface
 - `tests/` — access-control tests
-- `ingest.py` — builds `index/chunks.json` and `index/vectors.npy`
+- `ingest.py` — builds `index/chunks.json`
 

@@ -5,10 +5,17 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer, CrossEncoder
 from app.access import allowed_ids
 
-chunks = json.loads(Path("index/chunks.json").read_text(encoding="utf-8"))
-vectors = np.load("index/vectors.npy")
-embedder = SentenceTransformer("BAAI/bge-small-en-v1.5")
-reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_DIR = ROOT / "vercel-models"
+EMBEDDING_MODEL_ID = "BAAI/bge-small-en-v1.5"
+RERANKER_MODEL_ID = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+chunks = json.loads((ROOT / "index" / "chunks.json").read_text(encoding="utf-8"))
+vectors = np.load(ROOT / "index" / "vectors.npy")
+embedding_path = MODEL_DIR / "embedding"
+reranker_path = MODEL_DIR / "reranker"
+embedder = SentenceTransformer(str(embedding_path) if embedding_path.is_dir() else EMBEDDING_MODEL_ID)
+reranker = CrossEncoder(str(reranker_path) if reranker_path.is_dir() else RERANKER_MODEL_ID)
 
 def tokens(text):
     return re.findall(r"[a-z0-9]+", text.lower())

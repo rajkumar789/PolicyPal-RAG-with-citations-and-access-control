@@ -4,6 +4,9 @@ import numpy as np
 from sentence_transformers import SentenceTransformer
 
 MAX_CHARS = 500
+ROOT = Path(__file__).resolve().parent
+EMBEDDING_MODEL_ID = "BAAI/bge-small-en-v1.5"
+EMBEDDING_MODEL_DIR = ROOT / "vercel-models" / "embedding"
 
 def chunk_file(path):
     first, body = path.read_text(encoding="utf-8").split("\n", 1)
@@ -25,12 +28,14 @@ def chunk_file(path):
 
 
 def main():
-    chunks = [c for p in sorted(Path("data").glob("*md")) for c in chunk_file(p)]
-    model = SentenceTransformer("BAAI/bge-small-en-v1.5")
+    chunks = [c for p in sorted((ROOT / "data").glob("*.md")) for c in chunk_file(p)]
+    model_ref = str(EMBEDDING_MODEL_DIR) if EMBEDDING_MODEL_DIR.is_dir() else EMBEDDING_MODEL_ID
+    model = SentenceTransformer(model_ref)
     vectors = model.encode([f"{c['title']}\n{c['text']}" for c in chunks], normalize_embeddings=True)
-    Path("index").mkdir(exist_ok=True)
-    np.save("index/vectors.npy", vectors)
-    Path("index/chunks.json").write_text(json.dumps(chunks), encoding="utf-8")
+    index_dir = ROOT / "index"
+    index_dir.mkdir(exist_ok=True)
+    np.save(index_dir / "vectors.npy", vectors)
+    (index_dir / "chunks.json").write_text(json.dumps(chunks), encoding="utf-8")
     print(f"Indexed {len(chunks)} chunks")
 
 if __name__ == "__main__":

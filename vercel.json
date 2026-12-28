@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/api.py": {
+      "maxDuration": 300,
+      "includeFiles": "{static/**,index/**,vercel-models/**}",
+      "excludeFiles": "{tests/**,eval/**,data/**,policypal.html,policypal_files/**,policypal-architecture.png}"
+    }
+  }
+}

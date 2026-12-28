@@ -69,11 +69,29 @@ docker run --rm \
 
 Open <http://localhost:8000>. The first container start downloads the models; the named volume caches them for later starts. Stop the foreground container with `Ctrl+C`.
 
+## Deploy to Vercel
+
+The Vercel build step downloads both retrieval models and generates `index/` from `data/`. The deployment bundles those generated files, so they do not need to be committed to Git. Vercel supports FastAPI as a Python Function; this project uses the [FastAPI framework preset](https://vercel.com/docs/frameworks/backend/fastapi).
+
+Access control is demo-only: callers can choose the `X-User` header and claim the HR role. Use only public or test policy files until real authentication is added.
+
+1. Push this project to GitHub and import the repository in Vercel.
+2. In **Project Settings → Environment Variables**, add:
+   - `OPENROUTER_API_KEY` — your OpenRouter key
+   - `OPENROUTER_MODEL` — optional; defaults to `openrouter/free`
+   - `VERCEL_SUPPORT_LARGE_FUNCTIONS` — set to `1` for this PyTorch based function bundle
+3. Apply the variables to Preview and Production, then deploy.
+
+The PyTorch and model files can exceed Vercel's standard Python function bundle size. Vercel documents Large Functions up to 5 GB for eligible projects with Fluid compute; see [function size limits](https://vercel.com/docs/functions/limitations). The first deployment also spends extra time downloading model files during the build.
+
+After deployment, open the deployment URL. The browser UI is served at `/`, and policy questions are handled by `/ask`.
+
 ## Tests and retrieval evaluation
 
 Run the access-control tests locally:
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest
 ```
 

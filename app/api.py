@@ -1,9 +1,11 @@
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from pathlib import Path
 from app.answer import answer
 
 app = FastAPI(title="PolicyPal")
+ROOT = Path(__file__).resolve().parents[1]
 # Demo only: anyone can send either name. Use single sign-on in production
 USERS = {"demo-employee": {"all"}, "demo-hr":{"all","hr"}}
 class Ask(BaseModel):
@@ -11,7 +13,7 @@ class Ask(BaseModel):
 
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    return FileResponse(ROOT / "static" / "index.html")
 
 @app.post("/ask")
 def ask(body: Ask, x_user: str = Header()):
